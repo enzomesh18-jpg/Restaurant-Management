@@ -1,0 +1,68 @@
+    <!doctype html>
+<html lang="en">
+
+<head>
+
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Document</title>
+</head>
+<body>
+
+{% block content %}
+
+<!-- Hero Section -->
+<div class="text-center p-5 bg-dark text-white rounded shadow">
+    <h1 class="display-4 fw-bold">Welcome to Our Restaurant</h1>
+    <p class="lead">Delicious meals made with love. Enjoy quality food and great service.</p>
+    <a href="{% url 'menu' %}" class="btn btn-primary btn-lg mt-3">View Menu</a>
+</div>
+
+<!-- Features Section -->
+<div class="row text-center mt-5">
+    <div class="col-md-4">
+        <div class="p-3 shadow-sm bg-white rounded">
+            <h3>🍽 Quality Meals</h3>
+            <p>We serve freshly prepared meals with the finest ingredients.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="p-3 shadow-sm bg-white rounded">
+            <h3>🚚 Fast Delivery</h3>
+            <p>Get your food delivered hot and on time every order.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="p-3 shadow-sm bg-white rounded">
+            <h3>💳 Easy Payment</h3>
+            <p>Secure payments & smooth checkout for a better experience.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Featured Menu Items -->
+<h2 class="mt-5 mb-4 text-center">Popular Items</h2>
+<div class="row">
+    {% for item in items|slice:":3" %}
+    <div class="col-md-4 mb-3">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">{{ item.name }}</h5>
+                <p>{{ item.description }}</p>
+                <p class="fw-bold">KES {{ item.price }}</p>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <p class="text-center">No items yet. Add food items from dashboard.</p>
+    {% endfor %}
+</div>
+
+{% endblock %}
+
+
+</body>
+</html>
