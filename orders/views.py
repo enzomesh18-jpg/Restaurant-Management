@@ -134,15 +134,19 @@ class OrderViewSet(viewsets.ModelViewSet):
             'total_revenue': sum(
                 order.total for order in orders.exclude(status='cancelled')
             ),
-            'average_order_value': orders.aggregate(
-                avg_total=Sum('delivery_fee')
-            )['avg_total'] or 0,
             'orders_by_status': dict(
                 orders.values('status').annotate(
                     count=Count('id')
                 ).values_list('status', 'count')
             )
         }
+        
+        # Calculate average order value
+        if stats['total_revenue'] > 0 and stats['total_orders'] > 0:
+            stats['average_order_value'] = stats['total_revenue'] / stats['total_orders']
+        else:
+            stats['average_order_value'] = 0
+
         
         return Response(stats)
     

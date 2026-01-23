@@ -60,7 +60,6 @@ class ReviewAdmin(admin.ModelAdmin):
 
 
 from django.db.models import Case, When, Value, IntegerField, F
-
 @admin.register(InventoryItem)
 class InventoryItemAdmin(admin.ModelAdmin):
     """Admin interface for inventory items"""

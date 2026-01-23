@@ -11,7 +11,6 @@ from .serializers import (
 )
 
 
-
 from django.urls import reverse_lazy
 from django.views.generic.edit import CreateView
 from django.contrib.auth.forms import UserCreationForm
@@ -27,8 +26,6 @@ class SignUpView(CreateView):
         valid = super().form_valid(form)
         login(self.request, self.object)
         return valid
-
-
 class ReviewViewSet(viewsets.ModelViewSet):
     """
     ViewSet for customer reviews

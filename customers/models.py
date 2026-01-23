@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils import timezone
 
 
 class Customer(models.Model):
@@ -126,4 +127,3 @@ class InventoryItem(models.Model):
         return False
 
 
-from django.utils import timezone
