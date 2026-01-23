@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Savory Haven - Premium Restaurant</title>
+    <meta name="description"
+        content="Experience culinary excellence with our online ordering system, extensive menu, and exceptional service">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <span class="logo-icon">🍽️</span>
+                <span class="logo-text">Savory Haven</span>
+            </div>
+            <div class="nav-links">
+                <a href="#home" class="nav-link active">Home</a>
+                <a href="#menu" class="nav-link">Menu</a>
+                <a href="#order" class="nav-link">Order Now</a>
+                <a href="#reviews" class="nav-link">Reviews</a>
+                <a href="#inventory" class="nav-link">Inventory</a>
+                {% if user.is_authenticated %}
+                <form action="{% url 'logout' %}" method="post" style="display:inline; margin: 0;">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-link" id="logout-btn"
+                        style="background:none; border:none; cursor:pointer; font-family: inherit; font-size: inherit; color: var(--text-secondary); text-decoration: none; font-weight: 500; position: relative; padding: 0.5rem 0; margin-left: 1.5rem; transition: color 0.3s;">
+                        Logout
+                    </button>
+                </form>
+                {% else %}
+                <a href="{% url 'login' %}" class="nav-link">Login</a>
+                <a href="{% url 'signup' %}" class="nav-link">Sign Up</a>
+                {% endif %}
+            </div>
+            <button class="btn-primary" onclick="showSection('order')">Order Online</button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <h1 class="hero-title">Experience Culinary Excellence</h1>
+            <p class="hero-subtitle">Fresh ingredients, authentic flavors, unforgettable moments</p>
+            <div class="hero-buttons">
+                <button class="btn-hero-primary" onclick="showSection('menu')">Explore Menu</button>
+                <button class="btn-hero-secondary" onclick="showSection('order')">Order Now</button>
+            </div>
+        </div>
+        <div class="scroll-indicator">
+            <div class="scroll-arrow"></div>
+        </div>
+    </section>
+
+    <!-- Menu Section -->
+    <section id="menu" class="section menu-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Our Menu</h2>
+                <p class="section-subtitle">Discover our carefully crafted dishes</p>
+            </div>
+
+            <!-- Menu Categories -->
+            <div class="menu-categories">
+                <button class="category-btn active" onclick="filterMenu('all')">All</button>
+                <button class="category-btn" onclick="filterMenu('appetizers')">Appetizers</button>
+                <button class="category-btn" onclick="filterMenu('main')">Main Course</button>
+                <button class="category-btn" onclick="filterMenu('desserts')">Desserts</button>
+                <button class="category-btn" onclick="filterMenu('drinks')">Drinks</button>
+            </div>
+
+            <!-- Menu Items Grid -->
+            <div class="menu-grid" id="menuGrid">
+                <!-- Menu items will be dynamically loaded -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Order Section -->
+    <section id="order" class="section order-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Place Your Order</h2>
+                <p class="section-subtitle">Quick and easy online ordering</p>
+            </div>
+
+            <div class="order-container">
+                <div class="order-form-wrapper">
+                    <h3>Customer Details</h3>
+                    <form id="orderForm" class="order-form">
+                        <div class="form-group">
+                            <label for="customerName">Full Name</label>
+                            <input type="text" id="customerName" required placeholder="John Doe">
+                        </div>
+                        <div class="form-group">
+                            <label for="customerPhone">Phone Number</label>
+                            <input type="tel" id="customerPhone" required placeholder="+254 123 456 789">
+                        </div>
+                        <div class="form-group">
+                            <label for="customerEmail">Email</label>
+                            <input type="email" id="customerEmail" required placeholder="john@example.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="deliveryAddress">Delivery Address</label>
+                            <textarea id="deliveryAddress" required
+                                placeholder="Enter your delivery address"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="orderNotes">Special Instructions (Optional)</label>
+                            <textarea id="orderNotes"
+                                placeholder="Any special requests or dietary requirements?"></textarea>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="cart-wrapper">
+                    <div class="cart-header">
+                        <h3>Your Cart</h3>
+                        <span class="cart-count" id="cartCount">0 items</span>
+                    </div>
+                    <div class="cart-items" id="cartItems">
+                        <div class="empty-cart">
+                            <span class="empty-cart-icon">🛒</span>
+                            <p>Your cart is empty</p>
+                            <button class="btn-secondary" onclick="showSection('menu')">Browse Menu</button>
+                        </div>
+                    </div>
+                    <div class="cart-summary" id="cartSummary" style="display: none;">
+                        <div class="summary-row">
+                            <span>Subtotal</span>
+                            <span id="subtotal">KSh 0</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Delivery Fee</span>
+                            <span id="deliveryFee">KSh 200</span>
+                        </div>
+                        <div class="summary-row total">
+                            <span>Total</span>
+                            <span id="total">KSh 0</span>
+                        </div>
+                        <button class="btn-checkout" onclick="submitOrder()">Place Order</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Reviews Section -->
+    <section id="reviews" class="section reviews-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Customer Reviews</h2>
+                <p class="section-subtitle">What our customers say about us</p>
+            </div>
+
+            <!-- Review Form -->
+            <div class="review-form-container">
+                <h3>Share Your Experience</h3>
+                <form id="reviewForm" class="review-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="reviewName">Your Name</label>
+                            <input type="text" id="reviewName" required placeholder="Your name">
+                        </div>
+                        <div class="form-group">
+                            <label for="reviewRating">Rating</label>
+                            <div class="star-rating" id="starRating">
+                                <span class="star" data-rating="1">☆</span>
+                                <span class="star" data-rating="2">☆</span>
+                                <span class="star" data-rating="3">☆</span>
+                                <span class="star" data-rating="4">☆</span>
+                                <span class="star" data-rating="5">☆</span>
+                            </div>
+                            <input type="hidden" id="reviewRating" value="0">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="reviewComment">Your Review</label>
+                        <textarea id="reviewComment" required placeholder="Share your experience with us..."></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary">Submit Review</button>
+                </form>
+            </div>
+
+            <!-- Reviews Display -->
+            <div class="reviews-grid" id="reviewsGrid">
+                <!-- Reviews will be dynamically loaded -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Inventory Section -->
+    <section id="inventory" class="section inventory-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Inventory Management</h2>
+                <p class="section-subtitle">Real-time stock monitoring</p>
+            </div>
+
+            <!-- Add Inventory Item -->
+            <div class="inventory-controls">
+                <button class="btn-primary" onclick="toggleInventoryForm()">+ Add New Item</button>
+            </div>
+
+            <div id="inventoryFormContainer" class="inventory-form-container" style="display: none;">
+                <h3>Add Inventory Item</h3>
+                <form id="inventoryForm" class="inventory-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="itemName">Item Name</label>
+                            <input type="text" id="itemName" required placeholder="e.g., Tomatoes">
+                        </div>
+                        <div class="form-group">
+                            <label for="itemCategory">Category</label>
+                            <select id="itemCategory" required>
+                                <option value="">Select category</option>
+                                <option value="vegetables">Vegetables</option>
+                                <option value="meat">Meat & Poultry</option>
+                                <option value="dairy">Dairy</option>
+                                <option value="grains">Grains</option>
+                                <option value="spices">Spices</option>
+                                <option value="beverages">Beverages</option>
+                                <option value="others">Others</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="itemQuantity">Quantity</label>
+                            <input type="number" id="itemQuantity" required min="0" placeholder="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="itemUnit">Unit</label>
+                            <input type="text" id="itemUnit" required placeholder="e.g., kg, pieces, liters">
+                        </div>
+                        <div class="form-group">
+                            <label for="itemMinLevel">Min Level Alert</label>
+                            <input type="number" id="itemMinLevel" required min="0" placeholder="Minimum stock level">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary">Add to Inventory</button>
+                </form>
+            </div>
+
+            <!-- Inventory Grid -->
+            <div class="inventory-grid" id="inventoryGrid">
+                <!-- Inventory items will be dynamically loaded -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Savory Haven</h3>
+                    <p>Experience the finest dining with fresh ingredients and authentic flavors.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <a href="#menu">Menu</a>
+                    <a href="#order">Order Online</a>
+                    <a href="#reviews">Reviews</a>
+                </div>
+                <div class="footer-section">
+                    <h4>Contact Us</h4>
+                    <p>📞 +254 123 456 789</p>
+                    <p>📧 info@savoryhaven.com</p>
+                    <p>📍 Nairobi, Kenya</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Hours</h4>
+                    <p>Mon - Fri: 10:00 AM - 10:00 PM</p>
+                    <p>Sat - Sun: 9:00 AM - 11:00 PM</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Savory Haven. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // Ensure logout button works properly
+        document.addEventListener('DOMContentLoaded', function () {
+            const logoutForms = document.querySelectorAll('form[action*="logout"]');
+            logoutForms.forEach(form => {
+                form.addEventListener('submit', function (e) {
+                    console.log('Logout form submitted');
+                    // Form will submit normally, just logging for debugging
+                });
+            });
+        });
+    </script>
+    <script src="/static/app.js"></script>
+</body>
+
+</html>

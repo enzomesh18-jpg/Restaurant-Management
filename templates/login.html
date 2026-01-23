@@ -1,0 +1,181 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Savory Haven</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'styles.css' %}">
+    <style>
+        .login-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 80vh;
+            padding: var(--spacing-xl) 0;
+        }
+
+        .login-card {
+            background: var(--surface);
+            padding: 3rem;
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 480px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .login-header .logo-icon {
+            font-size: 3rem;
+            display: block;
+            margin-bottom: 1rem;
+        }
+
+        .login-header h2 {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .login-header p {
+            color: var(--text-secondary);
+        }
+
+        .login-form .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        /* Error list styling */
+        .errorlist {
+            list-style: none;
+            color: hsl(0, 84%, 60%);
+            margin-bottom: 1rem;
+            padding: 0;
+            background: rgba(239, 68, 68, 0.1);
+            border-radius: var(--radius-sm);
+            padding: 0.5rem 1rem;
+        }
+
+        .helptext {
+            display: none;
+            /* Hide default django help text for cleaner look */
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="{% url 'home' %}" style="text-decoration: none;">
+                <div class="logo">
+                    <span class="logo-icon">🍽️</span>
+                    <span class="logo-text">Savory Haven</span>
+                </div>
+            </a>
+            <div class="nav-links">
+                <a href="{% url 'home' %}" class="nav-link">Home</a>
+                <a href="{% url 'home' %}#menu" class="nav-link">Menu</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Login Section -->
+    <section class="section login-section">
+        <div class="container" style="display: flex; justify-content: center;">
+            <div class="login-card fade-in">
+                <div class="login-header">
+                    <span class="logo-icon">🔒</span>
+                    <h2>Welcome Back</h2>
+                    <p>Please log in to access your account</p>
+                </div>
+
+                <form method="post" class="login-form">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                    {{ form.non_field_errors }}
+                    {% endif %}
+
+                    <div class="form-group">
+                        <label for="{{ form.username.id_for_label }}">Username</label>
+                        {{ form.username }}
+                        {% if form.username.errors %}
+                        <div class="errorlist">{{ form.username.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.password.id_for_label }}">Password</label>
+                        {{ form.password }}
+                        {% if form.password.errors %}
+                        <div class="errorlist">{{ form.password.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <button type="submit" class="btn-primary" style="width: 100%;">Sign In</button>
+
+                    <input type="hidden" name="next" value="{{ next }}" />
+                </form>
+
+                <div style="text-align: center; margin-top: 1.5rem; color: var(--text-secondary);">
+                    <p>Don't have an account? <a href="{% url 'signup' %}" style="color: var(--primary-color);">Sign up
+                            here</a></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2026 Savory Haven. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Add some JS to add classes to Django form widgets -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const inputs = document.querySelectorAll('input[type="text"], input[type="password"]');
+            inputs.forEach(input => {
+                input.classList.add('form-control');
+                // Ensure styles match our theme
+                input.style.width = '100%';
+                input.style.padding = '0.875rem 1rem';
+                input.style.background = 'var(--bg-dark)';
+                input.style.border = '1px solid rgba(255, 255, 255, 0.1)';
+                input.style.borderRadius = 'var(--radius-md)';
+                input.style.color = 'var(--text-primary)';
+                input.style.fontFamily = 'var(--font-body)';
+                input.style.fontSize = '1rem';
+
+                input.addEventListener('focus', () => {
+                    input.style.borderColor = 'var(--primary-color)';
+                    input.style.outline = 'none';
+                    input.style.boxShadow = '0 0 0 3px rgba(251, 146, 60, 0.1)';
+                });
+
+                input.addEventListener('blur', () => {
+                    input.style.borderColor = 'rgba(255, 255, 255, 0.1)';
+                    input.style.boxShadow = 'none';
+                });
+            });
+        });
+    </script>
+</body>
+
+</html>

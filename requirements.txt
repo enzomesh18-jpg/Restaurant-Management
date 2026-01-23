@@ -1,0 +1,14 @@
+# Django and REST Framework
+Django>=4.2,<5.0
+djangorestframework>=3.14.0
+django-cors-headers>=4.3.0
+
+# Database
+pillow>=10.0.0
+
+# Development tools
+django-extensions>=3.2.0
+
+# Production (optional)
+gunicorn>=21.0.0
+whitenoise>=6.6.0

@@ -1,0 +1,25 @@
+body {
+    font-family: "Poppins", sans-serif;
+    color:blue;
+}
+
+.card:hover {
+    transform: scale(1.02);
+    transition: .3s ease-in-out;
+}
+.card {
+    transition: 0.3s ease-in-out;
+    border-radius: 10px;
+}
+
+.card:hover {
+    transform: scale(1.03);
+}
+
+h2 {
+    font-weight: 700;
+}
+
+body {
+    background-color: #f6f7fb;
+}

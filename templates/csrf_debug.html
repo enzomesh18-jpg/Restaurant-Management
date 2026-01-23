@@ -1,0 +1,144 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSRF Debug - Savory Haven</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #1a1a1a;
+            color: #fff;
+        }
+
+        .debug-box {
+            background: #2a2a2a;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .debug-box h3 {
+            color: #fb923c;
+            margin-top: 0;
+        }
+
+        code {
+            background: #000;
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #4ade80;
+        }
+
+        .btn {
+            background: #fb923c;
+            color: #fff;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .btn:hover {
+            background: #f97316;
+        }
+
+        .success {
+            color: #4ade80;
+        }
+
+        .error {
+            color: #ef4444;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🔍 CSRF Debug Page</h1>
+
+    <div class="debug-box">
+        <h3>CSRF Token in Template</h3>
+        <p>Token: <code id="template-token">{% csrf_token %}</code></p>
+    </div>
+
+    <div class="debug-box">
+        <h3>CSRF Cookie</h3>
+        <p>Cookie Value: <code id="cookie-value">Checking...</code></p>
+    </div>
+
+    <div class="debug-box">
+        <h3>Test Form Submission</h3>
+        <form method="post" id="test-form">
+            {% csrf_token %}
+            <input type="text" name="test_field" placeholder="Enter test data"
+                style="padding: 8px; margin-right: 10px;">
+            <button type="submit" class="btn">Test Submit</button>
+        </form>
+        <p id="form-result"></p>
+    </div>
+
+    <div class="debug-box">
+        <h3>Quick Links</h3>
+        <p>
+            <a href="{% url 'home' %}" style="color: #fb923c;">← Back to Home</a> |
+            <a href="{% url 'login' %}" style="color: #fb923c;">Login</a> |
+            <a href="{% url 'signup' %}" style="color: #fb923c;">Signup</a>
+        </p>
+    </div>
+
+    <script>
+        // Check CSRF cookie
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        const csrfCookie = getCookie('csrftoken');
+        document.getElementById('cookie-value').textContent = csrfCookie || 'NOT FOUND!';
+        document.getElementById('cookie-value').className = csrfCookie ? 'success' : 'error';
+
+        // Handle form submission
+        document.getElementById('test-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+
+            fetch(window.location.href, {
+                method: 'POST',
+                body: formData,
+                credentials: 'same-origin'
+            })
+                .then(response => {
+                    if (response.ok) {
+                        document.getElementById('form-result').innerHTML = '<span class="success">✅ Form submitted successfully! CSRF is working!</span>';
+                    } else {
+                        document.getElementById('form-result').innerHTML = '<span class="error">❌ Form submission failed with status: ' + response.status + '</span>';
+                    }
+                })
+                .catch(error => {
+                    document.getElementById('form-result').innerHTML = '<span class="error">❌ Error: ' + error.message + '</span>';
+                });
+        });
+
+        // Log all cookies for debugging
+        console.log('All cookies:', document.cookie);
+        console.log('CSRF token from cookie:', csrfCookie);
+    </script>
+</body>
+
+</html>
